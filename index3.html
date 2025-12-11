@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Wayang Kulit Nusantara</title>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif; /* Font fun seperti Quizizz */
+            text-align: center;
+            background: linear-gradient(135deg, #8B4513, #FFD700, #DC143C); /* Gradien tema wayang: coklat, emas, merah */
+            background-image: url('https://example.com/wayang-pattern.png'); /* Placeholder pola wayang, ganti dengan URL gambar pola wayang */
+            background-size: cover;
+            background-attachment: fixed;
+            color: #FFF;
+            padding: 20px;
+            margin: 0;
+            overflow-x: hidden;
+        }
+        #quiz-container {
+            max-width: 700px;
+            margin: auto;
+            background: rgba(0, 0, 0, 0.8); /* Semi-transparan hitam seperti wayang */
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5); /* Bayangan emas */
+            border: 5px solid #FFD700; /* Border emas */
+            position: relative;
+        }
+        h1, h2, h3 {
+            color: #FFD700; /* Emas */
+            text-shadow: 2px 2px 4px #000;
+        }
+        .hidden { display: none; }
+        button {
+            padding: 12px 25px;
+            margin: 10px;
+            background: linear-gradient(45deg, #DC143C, #FF6347); /* Merah gradien */
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 10px #FFD700;
+        }
+        .option {
+            display: block;
+            width: 100%;
+            margin: 8px 0;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid #FFD700;
+            border-radius: 10px;
+            color: #FFF;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .option:hover {
+            background: rgba(255, 215, 0, 0.3);
+        }
+        #timer {
+            font-size: 24px;
+            color: #FF4500;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        #feedback {
+            margin-top: 20px;
+            font-weight: bold;
+            font-size: 18px;
+            color: #FFD700;
+        }
+        #explanation {
+            margin-top: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            color: #FFF;
+        }
+        #image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+        .correct { background: #32CD32 !important; } /* Hijau untuk benar */
+        .incorrect { background: #FF6347 !important; } /* Merah untuk salah */
+        .confetti { /* Animasi confetti sederhana */
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #FFD700;
+            animation: fall 3s linear infinite;
+        }
+        @keyframes fall {
+            to { transform: translateY(100vh); }
+        }
+        /* Responsivitas */
+        @media (max-width: 768px) {
+            #quiz-container { padding: 20px; }
+            .option { font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <audio id="bg-music" loop>
+        <source src="https://example.com/gamelan-music.mp3" type="audio/mpeg"> <!-- Placeholder musik gamelan, ganti dengan URL musik tradisional Jawa -->
+        Browser Anda tidak mendukung audio.
+    </audio>
+
+    <div id="quiz-container">
+        <h1>Quiz Wayang Kulit Nusantara</h1>
+        
+        <!-- Layar Utama -->
+        <div id="start-screen">
+            <p>Selamat datang di quiz interaktif wayang kulit! Jawab pertanyaan dengan benar untuk mendapatkan skor tinggi. Setiap soal punya waktu 10 detik!</p>
+            <button onclick="mulaiQuiz()">Mulai Quiz</button>
+        </div>
+        
+        <!-- Layar Quiz -->
+        <div id="quiz-screen" class="hidden">
+            <div id="timer">Waktu: 10</div>
+            <div id="question"></div>
+            <div id="options"></div>
+            <div id="feedback"></div>
+            <div id="explanation" class="hidden"></div>
+            <img id="image" class="hidden" alt="Gambar terkait">
+            <button id="retry-btn" class="hidden" onclick="cobaLagi()">Coba Lagi</button>
+        </div>
+        
+        <!-- Layar Hasil -->
+        <div id="result-screen" class="hidden">
+            <h2>Quiz Selesai!</h2>
+            <p id="score"></p>
+            <p id="message"></p>
+            <button onclick="mulaiQuiz()">Ulangi Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        // Data quiz dengan penjelasan dan gambar
+        const dataQuiz = [
+            {
+                pertanyaan: "Siapa tokoh utama dalam Ramayana versi wayang kulit?",
+                opsi: ["A. Rama", "B. Hanuman", "C. Ravana", "D. Sita"],
+                jawabanBenar: "A",
+                penjelasan: "Rama adalah tokoh utama dalam epos Ramayana, yang sering dipentaskan dalam wayang kulit sebagai simbol kebaikan dan keadilan.",
+                gambar: "https://example.com/rama-image.jpg" // Placeholder gambar Rama, ganti dengan URL asli
+            },
+            {
+                pertanyaan: "Apa bahan utama untuk membuat wayang kulit?",
+                opsi: ["A. Kayu", "B. Kulit sapi", "C. Plastik", "D. Kertas"],
+                jawabanBenar: "B",
+                penjelasan: "Wayang kulit dibuat dari kulit sapi yang diukir halus, memberikan tekstur dan fleksibilitas untuk pertunjukan bayangan.",
+                gambar: "https://example.com/wayang-material.jpg" // Placeholder gambar bahan wayang
+            },
+            {
+                pertanyaan: "Siapa dalang terkenal dari wayang kulit Jawa?",
+                opsi: ["A. Ki Nartosabdo", "B. Ki Anom Suroto", "C. Ki Manteb Sudarsono", "D. Semua benar"],
+                jawabanBenar: "D",
+                penjelasan: "Ketiga dalang ini adalah maestro wayang kulit Jawa yang terkenal dengan kemampuan mereka dalam memainkan cerita epik.",
+                gambar: "https://historicalmeaning.id/dalang-sebagai-monoaktor/" // Gambar dalang yang ditambahkan
+            },
+            {
+                pertanyaan: "Apa fungsi utama wayang kulit dalam budaya Jawa?",
+                opsi: ["A. Hiburan saja", "B. Pendidikan dan hiburan", "C. Ritual keagamaan", "D. Semua benar"],
+                jawabanBenar: "D",
+                penjelasan: "Wayang kulit berfungsi sebagai hiburan, pendidikan moral, dan ritual keagamaan yang memperkuat nilai-nilai budaya Jawa.",
+                gambar: "https://example.com/wayang-function.jpg" // Placeholder gambar fungsi wayang
+            },
+            {
+                pertanyaan: "Berapa jumlah wanda (bagian tubuh) wayang kulit standar?",
+                opsi: ["A. 5", "B. 7", "C. 9", "D. 11"],
+                jawabanBenar: "C",
+                penjelasan: "Wayang kulit standar memiliki 9 wanda, termasuk kepala, badan, dan anggota gerak yang dapat dikontrol dalang.",
+                gambar: "https://example.com/wayang-wanda.jpg" // Placeholder gambar wanda wayang
+            }
+        ];
+
+        let skor = 0;
+        let pertanyaanSaatIni = 0;
+        const totalPertanyaan = dataQuiz.length;
+        let timerInterval;
+        let timeLeft = 10;
+        let jawabanDipilih = false;
+
+        // Fungsi mulai quiz
+        function mulaiQuiz() {
+            skor = 0;
+            pertanyaanSaatIni = 0;
+            document.getElementById('bg-music').play(); // Mainkan musik
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            tampilkanPertanyaan();
+        }
+
+        // Fungsi tampilkan pertanyaan
+        function tampilkanPertanyaan() {
+            if (pertanyaanSaatIni < totalPertanyaan) {
+                jawabanDipilih = false;
+                timeLeft = 10;
+                const pertanyaan = dataQuiz[pertanyaanSaatIni];
+                document.getElementById('question').innerHTML = `<h3>${pertanyaan.pertanyaan}</h3>`;
+                const optionsDiv = document.getElementById('options');
+                optionsDiv.innerHTML = '';
+                pertanyaan.opsi.forEach((op, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option';
+                    btn.textContent = op;
+                    btn.onclick = () => periksaJawaban(op.charAt(0), btn);
+                    optionsDiv.appendChild(btn);
+                });
+                document.getElementById('feedback').textContent = '';
+                document.getElementById('explanation').classList.add('hidden');
+                document.getElementById('image').classList.add('hidden');
+                document.getElementById('retry-btn').classList.add('hidden');
+                startTimer();
+            } else {
+                tampilkanHasil();
+            }
+        }
+
+        // Fungsi timer
+        function startTimer() {
+            document.getElementById('timer').textContent = `Waktu: ${timeLeft}`;
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').textContent = `Waktu: ${timeLeft}`;
+                if (timeLeft <= 0 && !jawabanDipilih) {
+                    clearInterval(timerInterval);
+                    periksaJawaban(null, null); // Anggap salah jika waktu habis
+                }
+            }, 1000);
+        }
+
+        // Fungsi periksa jawaban
+        function periksaJawaban(jawabanPengguna, btn) {
+            if (jawabanDipilih) return; // Cegah klik ganda
+            jawabanDipilih = true;
+            clearInterval(timerInterval);
+            const benar = dataQuiz[pertanyaanSaatIni].jawabanBenar;
+            const pertanyaan = dataQuiz[pertanyaanSaatIni];
+            if (jawabanPengguna === benar) {
+                skor++;
+                document.getElementById('feedback').textContent = 'Jawaban benar!';
+                if (btn) btn.classList.add('correct');
+                // Animasi confetti
+                for (let i = 0; i < 20; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.animationDelay = Math.random() * 3 + 's';
+                    document.body.appendChild(confetti);
+                    setTimeout(() => confetti.remove(), 3000);
+                }
+            } else {
+                document.getElementById('feedback').textContent = `Jawaban salah. Jawaban benar: ${benar}`;
+                if (btn) btn.classList.add('incorrect');
+                document.getElementById('retry-btn').classList.remove('hidden'); // Tampilkan tombol coba lagi
+                return; // Jangan lanjut ke soal berikutnya
+            }
+            // Tampilkan penjelasan dan gambar
+            document.getElementById('explanation').textContent = pertanyaan.penjelasan;
+            document.getElementById('explanation').classList.remove('hidden');
+            document.getElementById('image').src = pertanyaan.gambar;
+            document.getElementById('image').classList.remove('hidden');
+            setTimeout(() => {
+                pertanyaanSaatIni++;
+                tampilkanPertanyaan();
+            }, 3000); // Delay lebih lama untuk melihat penjelasan
+        }
+
+        // Fungsi coba lagi
+        function cobaLagi() {
+            document.getElementById('retry-btn').classList.add('hidden');
+            tampilkanPertanyaan(); // Ulangi soal yang sama
+        }
+
+        // Fungsi tampilkan hasil
+        function tampilkanHasil() {
+            document.getElementById('bg-music').pause(); // Stop musik
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            const persentase = (skor / totalPertanyaan) * 100;
+            document.getElementById('score').textContent = `Skor Anda: ${skor}/${totalPertanyaan} (${persentase.toFixed(0)}%)`;
+            let message = '';
+            if (persentase >= 80) {
+                message = 'Luar biasa! Anda ahli wayang kulit.';
+            } else {
+                message = 'Belajar lagi yuk!';
+            }
+            document.getElementById('message').textContent = message;
+        }
+    </script>
+</body>
+</html>
+
